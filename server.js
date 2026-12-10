@@ -25,7 +25,7 @@ http.createServer(async(req,res)=>{
   else{const m=p.match(/^buzz\/([A-Z]+)$/);if(m&&TEAM_HASH[m[1]]&&safe(req.headers["x-team"]||"",TEAM_HASH[m[1]])){ok=true;d.t=Date.now()}} // server time decides who buzzed first
   if(!ok){res.writeHead(403);return res.end("forbidden")}
   docs[p]=d;save();clients.forEach(r=>send(r,"doc",{p,d}));res.writeHead(200);return res.end("ok")}
- if(u.pathname==="/"||u.pathname==="/index.html"){res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});return fs.createReadStream(path.join(__dirname,"public","index.html")).pipe(res)}
+ if(u.pathname==="/"||u.pathname==="/index.html"){const f=[path.join(__dirname,"public","index.html"),path.join(__dirname,"index.html")].find(x=>fs.existsSync(x));if(!f){res.writeHead(500);return res.end("index.html is missing - upload it next to server.js")}res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});const st=fs.createReadStream(f);st.on("error",()=>res.end());return st.pipe(res)}
  res.writeHead(404);res.end("Not found");
  }catch(e){res.writeHead(400);res.end("bad request")}
 }).listen(PORT,()=>console.log("Quiz portal running on port "+PORT));
